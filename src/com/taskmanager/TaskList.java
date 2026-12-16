@@ -1,6 +1,7 @@
 package com.taskmanager;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Comparator;
 public class TaskList {
     private List<Task> tasks = new ArrayList<>();
     private int nextId = 1;
@@ -14,6 +15,7 @@ public class TaskList {
         if (tasks.isEmpty()) {
             System.out.println("No tasks available");
         } else {
+            tasks.sort(Comparator.comparing(Task::isCompleted));
             for (Task task : tasks) {
                 String status;
                 if (task.isCompleted()) {
