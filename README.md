@@ -46,8 +46,8 @@ Skillme_internship/
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
-cd Skillme_internship
+git clone https://github.com/p-Abhi2006/skillme-internship-task-manager.git
+cd skillme-internship-task-manager
 ```
 
 ### 2. Compile the Application
