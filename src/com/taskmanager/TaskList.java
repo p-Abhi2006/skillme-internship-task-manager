@@ -29,6 +29,7 @@ public class TaskList {
                 System.out.println("Title:"+task.getTitle());
                 System.out.println("Priority:"+task.getPriority());
                 System.out.println("Status:" + status);
+                System.out.println("=======================");
             }
         }
     }
