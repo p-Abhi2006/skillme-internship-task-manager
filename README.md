@@ -1,39 +1,68 @@
-# In-Memory Task Manager
+# Task and Habit Tracker
 
-A simple, menu-driven task management application built using **Java 21** as part of my **SkillMe internship**. The application allows users to create, view, and complete tasks through a command-line interface.
+A menu-driven **Java 21** console application developed as part of my **SkillMe Java Internship**.
+
+The application allows users to manage daily tasks, organize them using categories and priorities, track habits with streak calculations, and persist data between application runs using text files.
 
 ## Features
 
+### Task Management
 - Create tasks with automatically generated unique IDs.
-- Assign priorities: `HIGH`, `MEDIUM`, or `LOW`.
-- Display all available tasks with their details and status.
-- Mark pending tasks as completed using their task IDs.
-- Prevent a task from being marked as completed more than once.
-- Handle invalid or nonexistent task IDs.
+- Assign priorities: `LOW`, `MEDIUM`, or `HIGH`.
+- Organize tasks into categories: `STUDY`, `WORK`, `PERSONAL`, `HEALTH`, or `OTHER`.
+- Display tasks with their completion status.
+- Mark pending tasks as completed.
+- Prevent duplicate task completion.
 - Display pending tasks before completed tasks.
-- Validate user input to handle invalid entries.
+- Filter tasks by category or priority.
+
+### Habit Tracking
+- Create and manage daily habits.
+- Mark habits as completed for the current day.
+- Track current and longest streaks.
+- Increase streaks when completed on consecutive days.
+- Reset the current streak after a missed day.
+- Prevent multiple completions on the same day.
+
+### File Persistence
+- Save tasks and habits in separate text files.
+- Load previously saved records when the application starts.
+- Preserve task completion status and habit streak information.
+- Handle missing files without crashing.
+- Skip invalid or corrupted records during loading.
 
 ## Technologies Used
 
 - **Language:** Java 21
-- **Concepts:** Object-Oriented Programming (OOP)
-- **Collections:** Java Collections Framework, `List`, and `ArrayList`
+- **Date and Time:** Java Time API (`LocalDate`, `ChronoUnit`)
+- **Collections:** Java Collections Framework (`List`, `ArrayList`)
+- **Enums:** `Priority` and `Category`
+- **File Handling:** Java file I/O
+- **Exception Handling:** `try-catch`
 - **Input Handling:** `Scanner`
-- **Sorting:** `Comparator` and method references
-- **Version Control:** Git
+- **Sorting and Filtering:** `Comparator`
+- **Version Control:** Git and GitHub
 
 ## Project Structure
 
 ```text
 Skillme_internship/
-├── README.md
+├── data/
+│   ├── tasks.txt
+│   └── habits.txt
+├── src/
+│   └── com/
+│       └── taskmanager/
+│           ├── Main.java
+│           ├── Task.java
+│           ├── TaskList.java
+│           ├── Priority.java
+│           ├── Category.java
+│           ├── Habit.java
+│           ├── HabitTracker.java
+│           └── FileStorage.java
 ├── .gitignore
-└── src/
-    └── com/
-        └── taskmanager/
-            ├── Main.java
-            ├── Task.java
-            └── TaskList.java
+└── README.md
 ```
 
 ## Getting Started
@@ -41,7 +70,7 @@ Skillme_internship/
 ### Prerequisites
 
 - Java Development Kit (JDK) 21 or later
-- A terminal or command prompt
+- Terminal or command prompt
 
 ### 1. Clone the Repository
 
@@ -53,7 +82,7 @@ cd skillme-internship-task-manager
 ### 2. Compile the Application
 
 ```bash
-javac -d out src/com/taskmanager/Task.java src/com/taskmanager/TaskList.java src/com/taskmanager/Main.java
+javac -d out src/com/taskmanager/*.java
 ```
 
 ### 3. Run the Application
@@ -64,45 +93,75 @@ java -cp out com.taskmanager.Main
 
 ## Application Menu
 
-When the application starts, users are presented with the following menu:
-
 ```text
-========== TASK MANAGER ==========
+========== TASK & HABIT TRACKER ==========
 1. Add task
 2. List tasks
 3. Complete task
-4. Exit
-Enter your choice:
+4. Add habit
+5. List habits
+6. Mark habit done today
+7. Filter tasks
+8. Exit
 ```
 
-Select an option to perform the corresponding task management operation.
+Select a menu option to perform the corresponding operation.
+
+## Habit Streak Logic
+
+The application uses `LocalDate` and `ChronoUnit.DAYS.between()` to calculate the number of days between habit completions.
+
+| Scenario | Behaviour |
+|---|---|
+| First completion | Current streak becomes 1 |
+| Consecutive-day completion | Current streak increases by 1 |
+| Same-day completion | No change to the streak |
+| Missed day | Current streak resets to 1 |
+| New longest streak | Longest streak is updated |
+
+The `longestStreak` field preserves the user's best streak even when the current streak resets.
+
+## Data Storage
+
+The application stores data in:
+
+- `data/tasks.txt` – task details, priority, category, and completion status.
+- `data/habits.txt` – habit names, current streaks, last completion dates, and longest streaks.
+
+Task titles and habit names are Base64-encoded before being written to the files. Enum values are stored using their names.
+
+Data is loaded during startup and saved when the application exits and when changes are made.
 
 ## Implementation Overview
 
 | Class | Responsibility |
 |---|---|
-| `Task.java` | Represents a task and manages its properties, including ID, title, priority, and completion status. |
-| `TaskList.java` | Manages task creation, storage, listing, sorting, and completion. |
-| `Main.java` | Provides the interactive menu and handles user input and validation. |
-
-## Data Storage
-
-Tasks are stored in an in-memory `ArrayList`. This means task data is available only while the application is running. Tasks are not saved permanently and are reset when the application exits.
+| `Main.java` | Application entry point and menu interaction |
+| `Task.java` | Represents an individual task |
+| `TaskList.java` | Manages task creation, listing, completion, and filtering |
+| `Priority.java` | Defines available task priorities |
+| `Category.java` | Defines available task categories |
+| `Habit.java` | Represents a habit and manages streak calculations |
+| `HabitTracker.java` | Manages habit creation, listing, and completion |
+| `FileStorage.java` | Handles saving and loading tasks and habits |
 
 ## Key Learning Outcomes
 
 Through this project, I gained practical experience with:
 
-- Creating classes, objects, and constructors in Java.
-- Applying encapsulation through private fields and public methods.
-- Working with the `List` interface and `ArrayList`.
-- Iterating through collections using enhanced `for` loops.
-- Sorting objects using `Comparator` and method references.
-- Handling console input and validating user entries.
-- Organizing Java code into packages and separate classes.
-- Using Git for version control and maintaining a structured commit history.
+- Object-oriented programming and encapsulation.
+- Composition between Java classes.
+- Enums for representing fixed values.
+- Java Collections Framework and `ArrayList`.
+- Date calculations using `LocalDate` and `ChronoUnit`.
+- File reading, writing, and data persistence.
+- Exception handling and validation of corrupted records.
+- Separating application logic into multiple classes.
+- Testing different habit streak scenarios.
+- Using Git and GitHub for version control.
 
 ---
 
-**Project:** In-Memory Task Manager  
-**Developed as part of:** SkillMe Java Internship
+**Project:** Task and Habit Tracker  
+**Developed as part of:** SkillMe Java Internship  
+**Language:** Java 21
