@@ -162,6 +162,106 @@ Through this project, I gained practical experience with:
 
 ---
 
+## Week 3: Spring Boot REST API with H2
+
+In Week 3, TaskForge was extended with a **Spring Boot 3.5.0** REST API (Java 21) backed by **Spring Data JPA** and an **H2** in-memory database, while preserving the original Week 1–2 console implementation under `src/com/taskmanager/`.
+
+### Spring Boot Architecture
+
+The REST API under `src/main/java/com/taskmanager/` follows a layered architecture:
+
+- **Entity (`entity/`):** `Task`, `Habit`, `Priority`, and `Category` mapped to H2 tables via JPA (`@Entity`, `@Id`, `@GeneratedValue`, `@Enumerated(EnumType.STRING)`).
+- **Repository (`repository/`):** `TaskRepository` and `HabitRepository` extending `JpaRepository` with derived query methods for ordering and category filtering.
+- **Service (`service/`):** `TaskService` and `HabitService` encapsulating validation, duplicate-habit checks, task completion, and habit streak rules.
+- **Controller (`controller/`):** `TaskController` and `HabitController` exposing REST endpoints with `ResponseEntity`.
+- **DTOs & Exception Handling (`dto/`, `exception/`):** `CreateTaskRequest`, `CreateHabitRequest`, and `GlobalExceptionHandler` (`@RestControllerAdvice`) returning structured JSON errors (`400`, `404`, `409`).
+
+### Maven Dependencies
+
+Configured in `pom.xml` with **Java 21** and **Spring Boot 3.5.0**:
+
+- `spring-boot-starter-web`
+- `spring-boot-starter-data-jpa`
+- `com.h2database:h2`
+- `spring-boot-starter-validation`
+- `spring-boot-starter-test`
+
+### H2 & JPA Configuration
+
+Configured in `src/main/resources/application.properties`:
+
+- **Server Port:** `8080`
+- **Database URL:** `jdbc:h2:mem:taskforge`
+- **Username:** `sa` (empty password)
+- **Hibernate DDL:** `spring.jpa.hibernate.ddl-auto=update`
+- **H2 Console:** Enabled at `http://localhost:8080/h2-console`
+
+### Implemented Endpoints
+
+#### Tasks (`/tasks`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/tasks` | Create a new task (returns `201 Created`) |
+| `GET` | `/tasks` | Retrieve all tasks (pending before completed) |
+| `GET` | `/tasks?category=STUDY` | Filter tasks by category (`STUDY`, `WORK`, `PERSONAL`, `HEALTH`, `OTHER`) |
+| `PUT` | `/tasks/{id}/complete` | Mark a task completed (`404 Not Found` if ID does not exist) |
+
+#### Habits (`/habits`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/habits` | Create a new unique habit (returns `201 Created`, `409 Conflict` on duplicate) |
+| `GET` | `/habits` | Retrieve all habits |
+| `PUT` | `/habits/{id}/mark-done` | Mark a habit done today and update streaks (`404 Not Found` if ID does not exist) |
+
+### Running the Spring Boot Application
+
+```bash
+mvn spring-boot:run
+```
+
+Run tests:
+
+```bash
+mvn test
+```
+
+### Accessing the H2 Console
+
+1. Start the application with `mvn spring-boot:run`.
+2. Open `http://localhost:8080/h2-console` in your browser.
+3. Set **JDBC URL** to `jdbc:h2:mem:taskforge`, **User Name** to `sa`, leave **Password** blank, and click **Connect**.
+
+### Example API Requests
+
+```bash
+# Create a task
+curl -X POST http://localhost:8080/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Learn Spring Data JPA","priority":"HIGH","category":"STUDY"}'
+
+# Get all tasks
+curl http://localhost:8080/tasks
+
+# Filter tasks by category
+curl "http://localhost:8080/tasks?category=STUDY"
+
+# Complete a task
+curl -X PUT http://localhost:8080/tasks/1/complete
+
+# Create a habit
+curl -X POST http://localhost:8080/habits \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Daily Coding"}'
+
+# Get all habits
+curl http://localhost:8080/habits
+
+# Mark habit done today
+curl -X PUT http://localhost:8080/habits/1/mark-done
+```
+
+---
+
 **Project:** Task and Habit Tracker  
 **Developed as part of:** SkillMe Java Internship  
 **Language:** Java 21

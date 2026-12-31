@@ -32,3 +32,5 @@ bin/
 .DS_Store
 # Application runtime data
 data/*.txt
+# Maven build output
+target/
